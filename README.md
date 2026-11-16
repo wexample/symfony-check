@@ -1,6 +1,6 @@
 # symfony-check
 
-Version: 4.0.7
+Version: 4.0.8
 
 Non-blocking checks on any object: checkers report findings with a severity, aggregated per subject
 
