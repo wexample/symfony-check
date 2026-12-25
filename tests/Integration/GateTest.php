@@ -113,6 +113,26 @@ class GateTest extends KernelTestCase
         $this->assertNull($event->getResponse());
     }
 
+    public function testFindingsWrittenByHandInAUrlAreReadForWhatTheyHold(): void
+    {
+        // What a url holds is anything: a text where the parameters are
+        // listed, a list where the severity or the domain is a word.
+        $findings = GateHelper::getFindings(Request::create('/x', 'GET', [GateHelper::QUERY_FINDINGS => [
+            ['code' => 'a', 'parameters' => 'x'],
+            ['code' => 'b', 'severity' => ['warning'], 'domain' => ['forms']],
+            ['code' => 'c', 'severity' => 'warning', 'domain' => 'forms', 'parameters' => ['path' => 'siret', 'nested' => ['x']]],
+        ]]));
+
+        $this->assertEquals(
+            [
+                Finding::error('a'),
+                Finding::error('b'),
+                Finding::warning('c', ['path' => 'siret'], 'forms'),
+            ],
+            $findings
+        );
+    }
+
     public function testDestinationMustStayOnSite(): void
     {
         $this->assertNull(GateHelper::getDestination(Request::create('/x?redirect=//evil.example.com')));
