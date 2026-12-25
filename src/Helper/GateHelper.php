@@ -67,7 +67,9 @@ class GateHelper
 
     /**
      * Where the remedy page sends back once done, only if it stays on this
-     * site.
+     * site: a path, holding nothing a browser turns into the start of another
+     * site's address — it takes a backslash for a slash, and drops tabs and
+     * line breaks, so `/\host` is `//host` to it.
      */
     public static function getDestination(Request $request): ?string
     {
@@ -76,6 +78,7 @@ class GateHelper
         return is_string($destination)
             && str_starts_with($destination, '/')
             && ! str_starts_with($destination, '//')
+            && ! preg_match('/[\\\\\x00-\x20]/', $destination)
             ? $destination
             : null;
     }

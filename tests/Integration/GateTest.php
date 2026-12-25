@@ -120,6 +120,30 @@ class GateTest extends KernelTestCase
         $this->assertSame('/ok', GateHelper::getDestination(Request::create('/x?redirect=/ok')));
     }
 
+    public function testADestinationABrowserReadsAsAnotherSiteIsRefused(): void
+    {
+        // A browser takes a backslash for a slash, and drops tabs and line
+        // breaks: each of these is `//evil.example.com` to it.
+        $destinations = [
+            '/\\evil.example.com',
+            "/\t/evil.example.com",
+            "/\n/evil.example.com",
+            "/\r\\evil.example.com",
+        ];
+
+        foreach ($destinations as $destination) {
+            $this->assertNull(
+                GateHelper::getDestination(Request::create('/x', 'GET', [GateHelper::QUERY_DESTINATION => $destination])),
+                'Followed: ' . json_encode($destination)
+            );
+        }
+
+        $this->assertSame(
+            '/invoices/new?client=4&tab=lines#total',
+            GateHelper::getDestination(Request::create('/x', 'GET', [GateHelper::QUERY_DESTINATION => '/invoices/new?client=4&tab=lines#total']))
+        );
+    }
+
     private function closedInvoiceGate(): GateClosedException
     {
         try {
