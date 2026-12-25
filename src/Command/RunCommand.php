@@ -65,11 +65,18 @@ class RunCommand extends AbstractBundleCommand
         $failed = false;
 
         foreach ($providers as $providerKey => $provider) {
-            $report = $this->checkService->checkAll($provider->getSubjects())->filter($minSeverity);
+            $report = $this->checkService->checkAll($provider->getSubjects());
 
-            foreach ($report->getSubjects() as $subject) {
-                foreach ($report->getFindings($subject) as $finding) {
-                    $failed = $failed || $finding->severity->isAtLeast($failOn);
+            // Every finding counts towards --fail-on, listed or not: asked
+            // to list errors only, the command still fails on the warning
+            // it was told to fail on.
+            $worst = $report->getWorstSeverity();
+            $failed = $failed || (null !== $worst && $worst->isAtLeast($failOn));
+
+            $listed = $report->filter($minSeverity);
+
+            foreach ($listed->getSubjects() as $subject) {
+                foreach ($listed->getFindings($subject) as $finding) {
                     $rows[] = $this->buildRow($providerKey, $subject, $finding);
                 }
             }
