@@ -1,6 +1,6 @@
 # symfony-check
 
-Version: 5.0.0
+Version: 5.0.1
 
 Non-blocking checks on any object: checkers report findings with a severity, aggregated per subject
 
